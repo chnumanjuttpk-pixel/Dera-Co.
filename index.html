@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081d36">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DERA CRM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>DERA &amp; Co. CRM</title>
+<style>
+:root{--navy:#081d36;--navy-2:#0e2a4d;--gold:#d8b66b;--gold-2:#ecd49a;--text:#f4f1ea;--muted:#a9b7c9;--danger:#ff9a8a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--navy-2),var(--navy) 60%);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:grid;place-items:center;
+  padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+main{width:100%;max-width:400px;text-align:center}
+.logo{width:132px;height:132px;border-radius:30px;box-shadow:0 0 0 1px rgba(216,182,107,.55),0 18px 40px rgba(0,0,0,.45)}
+h1{margin:22px 0 4px;font:600 1.7rem/1.2 Georgia,"Times New Roman",serif;letter-spacing:.01em}
+.sub{margin:0 0 26px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:14px;margin:12px 0;
+  border-radius:14px;border:1px solid var(--gold);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.primary{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--navy)}
+.ghost{background:transparent;color:var(--text)}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--gold-2);outline-offset:3px}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+[hidden]{display:none!important}
+.status{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;font-size:.9rem;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#5fd38d}
+.offline .dot{background:var(--danger)}
+.msg{min-height:1.5em;margin:10px 0 0;color:var(--danger);font-size:.95rem}
+.hint{margin:18px 0 0;font-size:.9rem;color:var(--muted)}
+.banner{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:400px;margin:0 auto;
+  display:flex;gap:12px;align-items:center;justify-content:space-between;text-align:left;
+  background:#12345f;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.banner button{flex:none;padding:9px 14px;border-radius:10px;border:0;background:var(--gold);color:var(--navy);font:inherit;font-weight:700;cursor:pointer}
+/* embedded CRM view */
+#frameWrap{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--navy)}
+#frameBar{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:max(8px,env(safe-area-inset-top)) 14px 8px;background:var(--navy);border-bottom:1px solid rgba(216,182,107,.35)}
+#frameBar button,#frameBar a{color:var(--gold-2);background:none;border:0;font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+#crmFrame{flex:1;width:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+<main id="home">
+  <img class="logo" src="icon-192.png" width="132" height="132" alt="DERA &amp; Co. logo">
+  <h1>DERA &amp; Co. CRM</h1>
+  <p class="sub">Leads, bookings and records in one place.</p>
+
+  <a id="open" class="btn primary" href="https://script.google.com/macros/s/AKfycbyOWQFpsg40Lbae9n34HxKZVALPxXhZCdcAgmQIgUKtN2XVFI0PLmDz-__UzjYpwD6C/exec" target="_blank" rel="noopener">Open CRM</a>
+  <button id="install" class="btn ghost" type="button" hidden>Install app</button>
+
+  <p id="status" class="status" role="status"><span class="dot" aria-hidden="true"></span><span id="statusText">Online</span></p>
+  <p id="msg" class="msg" role="alert"></p>
+  <p id="hint" class="hint" hidden></p>
+</main>
+
+<div id="frameWrap" hidden>
+  <div id="frameBar">
+    <button id="back" type="button">Back</button>
+    <a id="external" href="#" target="_blank" rel="noopener">Open in browser</a>
+  </div>
+  <iframe id="crmFrame" title="DERA &amp; Co. CRM" allow="clipboard-write; fullscreen"></iframe>
+</div>
+
+<div id="updateBanner" class="banner" hidden>
+  <span>A new version is ready.</span>
+  <button id="reload" type="button">Update</button>
+</div>
+
+<script>
+// Set EMBED = true to open the CRM inside this app (full screen, no browser bar).
+// This only works if the Apps Script doGet() uses
+// .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+// and the web app is deployed with access "Anyone". Test before switching it on.
+const EMBED = false;
+
+const $ = id => document.getElementById(id);
+const openBtn = $('open'), installBtn = $('install'), msg = $('msg'), hint = $('hint');
+const CRM_URL = openBtn.href;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+/* online / offline */
+function renderStatus(){
+  const on = navigator.onLine;
+  document.body.classList.toggle('offline', !on);
+  $('statusText').textContent = on ? 'Online' : 'Offline. Internet is required to open the CRM.';
+  openBtn.setAttribute('aria-disabled', on ? 'false' : 'true');
+  if (on) msg.textContent = '';
+}
+addEventListener('online', renderStatus);
+addEventListener('offline', renderStatus);
+renderStatus();
+
+/* open CRM */
+openBtn.addEventListener('click', e => {
+  if (!navigator.onLine) { e.preventDefault(); msg.textContent = 'No internet connection. Connect and try again.'; return; }
+  if (EMBED) {
+    e.preventDefault();
+    $('crmFrame').src = CRM_URL;
+    $('external').href = CRM_URL;
+    $('frameWrap').hidden = false;
+    $('home').hidden = true;
+  }
+});
+$('back').addEventListener('click', () => {
+  $('crmFrame').src = 'about:blank';
+  $('frameWrap').hidden = true;
+  $('home').hidden = false;
+});
+
+/* install */
+let deferred;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) installBtn.hidden = false; });
+installBtn.addEventListener('click', async () => {
+  if (!deferred) return;
+  deferred.prompt();
+  await deferred.userChoice.catch(() => {});
+  deferred = null; installBtn.hidden = true;
+});
+addEventListener('appinstalled', () => { installBtn.hidden = true; hint.hidden = true; });
+if (!standalone) {
+  hint.hidden = false;
+  hint.textContent = isIOS
+    ? 'To install on iPhone: open this page in Safari, tap Share, then Add to Home Screen.'
+    : 'To install: open the browser menu and choose Install app or Add to Home screen.';
+}
+
+/* service worker + update banner */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    const prompt = w => { $('updateBanner').hidden = false; $('reload').onclick = () => w.postMessage('SKIP_WAITING'); };
+    if (reg.waiting && navigator.serviceWorker.controller) prompt(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w && w.addEventListener('statechange', () => {
+        if (w.state === 'installed' && navigator.serviceWorker.controller) prompt(w);
+      });
+    });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
+</script>
+</body>
+</html>
