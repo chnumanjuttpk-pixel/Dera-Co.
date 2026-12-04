@@ -277,6 +277,7 @@ body:not(.motion-off) #app.app-enter .premium-kpi{animation:none}
 /* The page animation itself remains available, while card hover transitions stay intact. */
 @media(max-width:850px){body:not(.locked) main{margin-left:0;min-width:0}header,#app,article{min-width:0;max-width:100%}.side{max-width:85vw}.scroll{max-width:100%;overflow-x:auto}}
 @media(prefers-reduced-motion:reduce){#app,#app.app-enter,.premium-kpi,.box,.metric{animation:none}}
+.crm-connection-failed .crm-connect-ring{animation:none;border-top-color:#b44444;border-right-color:#e0c2c2;border-bottom-color:#e0c2c2;border-left-color:#e0c2c2}
 </style><div id="launchSplash" aria-hidden="true"><div class="launch-inner"><div class="launch-symbol" id="launchSymbol">⌂</div><div class="launch-name" id="launchName">Real Estate CRM</div><div class="launch-sub">Your real estate workspace</div><div class="launch-line"></div></div></div><aside class="side" id="side"></aside><main><header><button class="mobile" id="menu" aria-label="Menu">☰</button><input id="global" aria-label="Search leads" placeholder="⌕  Search name, phone or email"><span class="spacer"></span><small id="cloudStatus" aria-live="polite">Signed out</small><button class="primary" data-a="addLead">＋ Add lead</button><button data-a="refreshCloud">Refresh</button><button data-a="alerts" aria-label="Alerts">Alerts</button><button class="avatar" id="av" data-a="signout" title="Sign out">N</button></header><article id="app"></article></main><dialog id="dlg"></dialog><div id="toast" role="status" class="toast hide"></div><script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>globalThis.crypto?.randomUUID?.()||('id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),now=()=>new Date().toISOString(),day=(v=new Date())=>new Date(v.getTime()-v.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>day(),dateOf=s=>Number.isFinite(Date.parse(s))?day(new Date(s)):'',money=v=>'PKR '+Number(v||0).toLocaleString('en-PK'),sum=(a,f)=>a.reduce((n,r)=>n+Number(f(r)||0),0),unique=a=>[...new Set(a.filter(Boolean))],key='property_pipeline_workspace_v1';
@@ -672,21 +673,67 @@ setInterval(syncTick,90000);window.addEventListener('online',syncTick);window.ad
 function crmBrand(){let name=s?.company||'Real Estate CRM',logo=s?.logo&&s?.showLogo?s.logo:'';try{const saved=JSON.parse(localStorage.getItem('crm_launch_brand_v1')||'null');if(role==='locked'&&saved){name=saved.name||name;logo=saved.logo||logo}}catch(e){}return {name,logo};}
 function rememberCrmBrand(){try{localStorage.setItem('crm_launch_brand_v1',JSON.stringify({name:s.company||'Real Estate CRM',logo:s.showLogo&&s.logo?s.logo:''}));}catch(e){}}
 function crmConnectionMarkup(note='Securely loading your workspace…'){const b=crmBrand();return '<div class="crm-connect-screen"><div class="crm-connect-card"><div class="crm-connect-logo">'+(b.logo?'<img src="'+esc(b.logo)+'" alt="Company logo">':'<span>⌂</span>')+'</div><div class="crm-connect-brand">'+esc(b.name)+'</div><div class="crm-connect-ring" role="status" aria-label="Connecting"></div><div class="crm-connect-title">Connecting to your CRM</div><div class="crm-connect-note">'+esc(note)+'</div></div></div>';}
+// v18: Show the real cloud failure; test the Apps Script bridge with a dummy token.
+// Neither diagnostic nor retry changes the workspace or performs a cloud write.
+function crmConnectionError(err){
+ const detail=String(err?.message||'Unknown error').slice(0,240);
+ if(/failed to fetch|networkerror|load failed/i.test(detail))return 'Network/CORS error: the CRM could not reach the API. Check config.js, GitHub Origin and browser network.';
+ if(/timed out|timeout/i.test(detail))return 'Connection timed out: '+detail;
+ return detail;
+}
+async function crmReadOnlyConnectionTest(){
+ const el=$('crmDiagnosticResult'), btn=$('crmDiagnosticButton');
+ if(!el||!btn)return;
+ btn.disabled=true;el.textContent='Testing Worker → Google Apps Script (no data will be changed)…';
+ try{
+  await gas('apiGetWorkspace','crm-readonly-test-invalid-token');
+  el.textContent='Unexpected backend response. Do not add or save records until checked.';
+ }catch(err){
+  const message=String(err?.message||'');
+  if(/session expired|invalid session/i.test(message))el.textContent='PASS: Worker and Apps Script are responding. The test token was correctly rejected. Your actual saved login may be expired.';
+  else if(/unauthorized/i.test(message))el.textContent='FAIL: Apps Script rejected the Worker bridge secret. Check CRM_BRIDGE_SECRET on both systems (do not share the secret).';
+  else if(/origin not allowed/i.test(message))el.textContent='FAIL: CRM_ORIGIN does not match this GitHub Pages site.';
+  else el.textContent='FAIL: '+crmConnectionError(err);
+ }finally{btn.disabled=false}
+}
 let restoreInProgress=false;
 async function restoreCloudSession(){
  if(restoreInProgress)return;
  const t=savedSession();if(!t){showCloudLogin();return}
  restoreInProgress=true;sessionToken=t;document.body.classList.add('locked');
- const delays=[0,350,850,1600];let lastError=null;
+ document.body.classList.remove('crm-connection-failed');
+ // Retry a transient network failure once. Do not repeatedly retry backend/auth errors.
+ const delays=[0,650];let lastError=null;
  try{
   for(let attempt=0;attempt<delays.length;attempt++){
    if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
-   $('app').innerHTML=crmConnectionMarkup(attempt?'Connection interrupted. Reconnecting ('+(attempt+1)+'/'+delays.length+')…':'Securely loading your workspace…');
+   $('app').innerHTML=crmConnectionMarkup(attempt?'Retrying cloud connection (2/2)…':'Securely loading your workspace…');
    try{await loadCloudWorkspace();rememberCrmBrand();return}
-   catch(e){lastError=e;if(/session expired|invalid session|unauthori[sz]ed/i.test(String(e.message))){storeSession('');showCloudLogin();return}}
+   catch(e){
+    lastError=e;
+    if(/session expired|invalid session/i.test(String(e?.message||''))){
+     // Keep drafts and customer records untouched; only the unusable saved login is removed.
+     storeSession('');showCloudLogin();return;
+    }
+    if(!/failed to fetch|network|timed out|timeout|cloud connection failed|google apps script is unavailable/i.test(String(e?.message||'')))break;
+   }
   }
-  $('app').innerHTML=crmConnectionMarkup('Connection unavailable. Your saved login is safe.')+'<div class="crm-retry-actions"><button id="retrySession" class="primary">Try connecting again</button><p>Check internet connection. No records have been deleted.</p></div>';
+  document.body.classList.add('crm-connection-failed');
+  const issue=crmConnectionError(lastError);
+  $('app').innerHTML=crmConnectionMarkup('The cloud connection needs attention (Diagnostic v18)')+
+   '<div class="crm-retry-actions" style="padding:0 16px 25px;max-width:480px;margin:0 auto">'+
+   '<p role="alert" style="color:#a13434;overflow-wrap:anywhere;font-weight:650">'+esc(issue)+'</p>'+
+   '<div class="row" style="justify-content:center"><button id="retrySession" class="primary">Try connection again</button><button id="crmDiagnosticButton">Test backend (read-only)</button></div>'+
+   '<p id="crmDiagnosticResult" role="status" style="overflow-wrap:anywhere"></p>'+
+   '<button id="crmChooseLogin" type="button">Use username and PIN instead</button>'+
+   '<p>Keep your downloaded JSON backup. Do not clear browser data or reload cloud while edits are unsaved.</p></div>';
   $('retrySession').onclick=()=>restoreCloudSession();
+  $('crmDiagnosticButton').onclick=crmReadOnlyConnectionTest;
+  $('crmChooseLogin').onclick=()=>{
+   if(confirm('This only removes your saved login on this browser, not cloud data. If you had unsynced changes, keep your downloaded JSON backup before continuing. Open the sign-in screen?')){
+    storeSession('');showCloudLogin();
+   }
+  };
  }finally{restoreInProgress=false}
 }
 function updateDeviceView(){const mobile=window.matchMedia('(max-width:850px)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && Math.min(screen.width,screen.height)<=850);document.body.dataset.device=mobile?'mobile':'desktop';if(!mobile)$('side').classList.remove('open');}
