@@ -143,7 +143,19 @@ body.motion-off #app.app-enter,body.motion-off #app.app-enter *,body.motion-off 
 .crm-connect-title{font-size:18px;font-weight:800;letter-spacing:-.02em}.crm-connect-note{font-size:12px;color:var(--studio-muted,#64748b)}
 @keyframes crmConnectSpin{to{transform:rotate(360deg)}}@keyframes crmConnectAppear{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.crm-connect-ring,.crm-connect-card{animation:none}}
-</style><div id="launchSplash" aria-hidden="true"><div class="launch-inner"><div class="launch-symbol" id="launchSymbol">⌂</div><div class="launch-name" id="launchName">Property Desk</div><div class="launch-sub">Your real estate workspace</div><div class="launch-line"></div></div></div><aside class="side" id="side"></aside><main><header><button class="mobile" id="menu" aria-label="Menu">☰</button><input id="global" aria-label="Search leads" placeholder="⌕  Search name, phone or email"><span class="spacer"></span><small id="cloudStatus" aria-live="polite">Signed out</small><button class="primary" data-a="addLead">＋ Add lead</button><button data-a="refreshCloud">Refresh</button><button data-a="alerts" aria-label="Alerts">Alerts</button><button class="avatar" id="av" data-a="signout" title="Sign out">N</button></header><article id="app"></article></main><dialog id="dlg"></dialog><div id="toast" role="status" class="toast hide"></div><script>
+</style><style id="crm-connection-improvements">
+.crm-connect-screen{min-height:65dvh;display:flex;align-items:center;justify-content:center;padding:24px 12px;text-align:center}
+.crm-connect-card{display:grid;justify-items:center;gap:12px;width:min(390px,100%);padding:30px 24px;border-radius:26px;background:var(--studio-surface,#fff);box-shadow:0 20px 70px #0a2b4430;border:1px solid #cfdde155;animation:crmFadeIn .4s ease both}
+.crm-connect-logo{width:74px;height:74px;display:grid;place-items:center;overflow:hidden;border-radius:20px;background:linear-gradient(145deg,#164c5b,#147d77);color:white;font-size:36px;box-shadow:0 12px 30px #164c5b35}
+.crm-connect-logo img{width:100%;height:100%;object-fit:contain}
+.crm-connect-brand{font-size:21px;font-weight:800;max-width:100%;overflow-wrap:anywhere}
+.crm-connect-ring{height:66px;width:66px;margin:7px auto;border:5px solid #0c9d9129;border-top-color:var(--accent,#0c9d91);border-right-color:var(--accent,#0c9d91);border-radius:50%;background:none;box-shadow:none;animation:crmSpin .85s linear infinite}
+.crm-connect-ring::before,.crm-connect-ring::after{content:none!important}
+.crm-connect-title{font-weight:700;font-size:17px}.crm-connect-note{font-size:12px;color:#6d808a}
+.crm-retry-actions{text-align:center;display:grid;justify-items:center;gap:8px;margin-top:-8px}.crm-retry-actions p{font-size:12px}
+@keyframes crmSpin{to{transform:rotate(360deg)}}@keyframes crmFadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.crm-connect-ring{animation-duration:2s}.crm-connect-card{animation:none}}
+</style><div id="launchSplash" aria-hidden="true"><div class="launch-inner"><div class="launch-symbol" id="launchSymbol">⌂</div><div class="launch-name" id="launchName">Real Estate CRM</div><div class="launch-sub">Your real estate workspace</div><div class="launch-line"></div></div></div><aside class="side" id="side"></aside><main><header><button class="mobile" id="menu" aria-label="Menu">☰</button><input id="global" aria-label="Search leads" placeholder="⌕  Search name, phone or email"><span class="spacer"></span><small id="cloudStatus" aria-live="polite">Signed out</small><button class="primary" data-a="addLead">＋ Add lead</button><button data-a="refreshCloud">Refresh</button><button data-a="alerts" aria-label="Alerts">Alerts</button><button class="avatar" id="av" data-a="signout" title="Sign out">N</button></header><article id="app"></article></main><dialog id="dlg"></dialog><div id="toast" role="status" class="toast hide"></div><script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),now=()=>new Date().toISOString(),day=(v=new Date())=>new Date(v.getTime()-v.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>day(),dateOf=s=>Number.isFinite(Date.parse(s))?day(new Date(s)):'',money=v=>'PKR '+Number(v||0).toLocaleString('en-PK'),sum=(a,f)=>a.reduce((n,r)=>n+Number(f(r)||0),0),unique=a=>[...new Set(a.filter(Boolean))],key='property_pipeline_workspace_v1';
 const stages=['New','Contacted','Viewing Scheduled','Qualified','Property Matched','Viewing Completed','Negotiation','Offer','Closed Won','Closed Lost'],sources=['Facebook','WhatsApp','Google','Instagram','Website','Walk-in','Referral','Phone','Other'],outcomes=['Connected','No answer','Busy','Switched off / unreachable','Call back later','Not interested','Wrong number'];
@@ -368,7 +380,7 @@ async function loadCloudWorkspace(prefetched){
    if(!persist())throw new Error('Could not queue the first cloud save. Your original browser data has not been changed.');
    await flushCloudSave();
  }
- role='owner';cloudReady=true;cloudWriteBlocked=false;document.body.classList.remove('locked');page='Dashboard';backStack.length=0;render();
+ role='owner';cloudReady=true;cloudWriteBlocked=false;document.body.classList.remove('locked');page='Dashboard';backStack.length=0;rememberCrmBrand();render();
  if(draft){setSyncStatus(conflictBlocked?'Conflict — export unsaved changes':'Pending changes restored');if(!conflictBlocked)startSave();}else setSyncStatus('Cloud connected');notify(remote.workspace?'Secure cloud sign-in successful':'First cloud save confirmed. Original browser backup kept.');
 }
 async function signOutCloud(){try{await flushCloudSave()}catch(e){if(!confirm('Unsaved changes may be lost. Sign out anyway?'))return}try{await gas('apiLogout',sessionToken)}catch(e){notify('Logout failed. Please retry when connected.');return}pendingSnapshot=null;saveDraft();conflictBlocked=false;storeSession('');showCloudLogin()}
@@ -418,8 +430,26 @@ let refreshing=false;
 async function refreshCloud(manual=false){if(!cloudReady||refreshing)return;if(pendingSnapshot){startSave();if(manual){try{await flushCloudSave()}catch(e){notify('Save not confirmed: '+e.message);return;}}else return;}if(cloudWriteBlocked){if(manual)notify('Unsaved changes may exist. Export a backup before reloading.');return}if($('dlg').open){if(manual)notify('Close the open dialog before refreshing.');return;}refreshing=true;try{const pending=cloudSaveChain;await pending;if(cloudWriteBlocked)return;const remote=await gas('apiGetWorkspace',sessionToken);if(pendingSnapshot||saving||pending!==cloudSaveChain||!cloudReady||$('dlg').open||(!manual&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)))return;if(Number(remote.revision)>cloudRevision&&remote.workspace){s=normalizeWorkspace(remote.workspace);cloudRevision=Number(remote.revision);render();setSyncStatus('Cloud synced · updated');if(manual)notify('Latest cloud data loaded')}else{setSyncStatus('Cloud synced · up to date');if(manual)notify('Already up to date')}}catch(e){setSyncStatus('Cloud refresh failed');if(manual)notify(e.message)}finally{refreshing=false}}
 function syncTick(){if(document.hidden||!navigator.onLine)return;if(pendingSnapshot)startSave();else refreshCloud();}
 setInterval(syncTick,15000);window.addEventListener('online',syncTick);window.addEventListener('offline',()=>setSyncStatus('Offline — edits queued on this device'));window.addEventListener('focus',syncTick);document.addEventListener('visibilitychange',syncTick);
-function crmConnectionMarkup(){return '<div class="crm-connect-screen"><div class="crm-connect-card"><div class="crm-connect-ring" role="status" aria-label="Connecting"></div><div class="crm-connect-title">Connecting to your CRM</div><div class="crm-connect-note">Securely loading your workspace…</div></div></div>';}
-async function restoreCloudSession(){const t=savedSession();if(!t){showCloudLogin();return}sessionToken=t;document.body.classList.add('locked');$('app').innerHTML=crmConnectionMarkup();try{await loadCloudWorkspace()}catch(e){if(/session expired/i.test(e.message)){storeSession('');showCloudLogin()}else{$('app').innerHTML='<p>Could not connect. Your login is saved.</p><button id="retrySession">Retry</button>';$('retrySession').onclick=restoreCloudSession}}}
+function crmBrand(){let name=s?.company||'Real Estate CRM',logo=s?.logo&&s?.showLogo?s.logo:'';try{const saved=JSON.parse(localStorage.getItem('crm_launch_brand_v1')||'null');if(role==='locked'&&saved){name=saved.name||name;logo=saved.logo||logo}}catch(e){}return {name,logo};}
+function rememberCrmBrand(){try{localStorage.setItem('crm_launch_brand_v1',JSON.stringify({name:s.company||'Real Estate CRM',logo:s.showLogo&&s.logo?s.logo:''}));}catch(e){}}
+function crmConnectionMarkup(note='Securely loading your workspace…'){const b=crmBrand();return '<div class="crm-connect-screen"><div class="crm-connect-card"><div class="crm-connect-logo">'+(b.logo?'<img src="'+esc(b.logo)+'" alt="Company logo">':'<span>⌂</span>')+'</div><div class="crm-connect-brand">'+esc(b.name)+'</div><div class="crm-connect-ring" role="status" aria-label="Connecting"></div><div class="crm-connect-title">Connecting to your CRM</div><div class="crm-connect-note">'+esc(note)+'</div></div></div>';}
+let restoreInProgress=false;
+async function restoreCloudSession(){
+ if(restoreInProgress)return;
+ const t=savedSession();if(!t){showCloudLogin();return}
+ restoreInProgress=true;sessionToken=t;document.body.classList.add('locked');
+ const delays=[0,1200,2500,4500];let lastError=null;
+ try{
+  for(let attempt=0;attempt<delays.length;attempt++){
+   if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
+   $('app').innerHTML=crmConnectionMarkup(attempt?'Connection interrupted. Reconnecting ('+(attempt+1)+'/'+delays.length+')…':'Securely loading your workspace…');
+   try{await loadCloudWorkspace();rememberCrmBrand();return}
+   catch(e){lastError=e;if(/session expired|invalid session|unauthori[sz]ed/i.test(String(e.message))){storeSession('');showCloudLogin();return}}
+  }
+  $('app').innerHTML=crmConnectionMarkup('Connection unavailable. Your saved login is safe.')+'<div class="crm-retry-actions"><button id="retrySession" class="primary">Try connecting again</button><p>Check internet connection. No records have been deleted.</p></div>';
+  $('retrySession').onclick=()=>restoreCloudSession();
+ }finally{restoreInProgress=false}
+}
 function updateDeviceView(){const mobile=window.matchMedia('(max-width:850px)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && Math.min(screen.width,screen.height)<=850);document.body.dataset.device=mobile?'mobile':'desktop';if(!mobile)$('side').classList.remove('open');}
 
 const accountDefaults=[['1000','Cash','Asset'],['1010','Bank','Asset'],['1100','Customer receivables','Asset'],['1200','Property inventory','Asset'],['2000','Seller payables','Liability'],['2100','Customer advances','Liability'],['2200','Salary payable','Liability'],['3000','Owner capital','Equity'],['3100','Owner drawings','Equity'],['4000','Commission income','Revenue'],['4100','Property sales income','Revenue'],['5000','Office expenses','Expense'],['5100','Salary expense','Expense'],['5200','Marketing expense','Expense'],['5300','Commission expense','Expense'],['5400','Cost of property sold','Expense']];
@@ -437,11 +467,10 @@ window.addEventListener('resize',updateDeviceView);updateDeviceView();restoreClo
 (function(){
  const splash=document.getElementById('launchSplash');
  const hide=()=>{if(splash)splash.classList.add('dismissed')};
- const updateBrand=()=>{try{const name=document.querySelector('.brand')?.innerText?.split('\n')[0];if(name)document.getElementById('launchName').textContent=name;const logo=document.querySelector('.brand img');if(logo)document.getElementById('launchSymbol').innerHTML='<img alt="" src="'+logo.getAttribute('src').replace(/"/g,'&quot;')+'">'}catch(e){}};
+ const updateBrand=()=>{try{const saved=JSON.parse(localStorage.getItem('crm_launch_brand_v1')||'null');const name=document.querySelector('.brand')?.innerText?.split('\n')[0]||saved?.name;if(name)document.getElementById('launchName').textContent=name;const logo=document.querySelector('.brand img')?.getAttribute('src')||saved?.logo;if(logo){const img=document.createElement('img');img.alt='Company logo';img.src=logo;document.getElementById('launchSymbol').replaceChildren(img)}}catch(e){}};
+ updateBrand();
  window.addEventListener('load',()=>{updateBrand();setTimeout(hide,1150)},{once:true});
  setTimeout(hide,1900);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)hide()});
 })();
-</script></html>
-
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.error);</script>
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.error);</script></html>
