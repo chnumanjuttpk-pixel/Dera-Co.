@@ -444,7 +444,7 @@ async function restoreCloudSession(){
  if(restoreInProgress)return;
  const t=savedSession();if(!t){showCloudLogin();return}
  restoreInProgress=true;sessionToken=t;document.body.classList.add('locked');
- const delays=[0,1200,2500,4500];let lastError=null;
+ const delays=[0,350,850,1600];let lastError=null;
  try{
   for(let attempt=0;attempt<delays.length;attempt++){
    if(delays[attempt])await new Promise(resolve=>setTimeout(resolve,delays[attempt]));
@@ -479,4 +479,51 @@ window.addEventListener('resize',updateDeviceView);updateDeviceView();restoreClo
  setTimeout(hide,1900);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)hide()});
 })();
-</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.error);</script></html>
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(console.error);</script><style id="crm-motion-upgrade-20261204">
+/* Lightweight GPU-friendly transitions; no changes to authentication or cloud data */
+body:not(.motion-off) #app.crm-page-enter{animation:crmPageArrival .36s cubic-bezier(.22,1,.36,1) both!important}
+body:not(.motion-off) #app.crm-page-enter .premium-kpi,
+body:not(.motion-off) #app.crm-page-enter .metric,
+body:not(.motion-off) #app.crm-page-enter .dash-panel,
+body:not(.motion-off) #app.crm-page-enter .box,
+body:not(.motion-off) #app.crm-page-enter .col{animation:crmCardArrival .43s cubic-bezier(.22,1,.36,1) both!important}
+body:not(.motion-off) #app.crm-page-enter .premium-kpi:nth-child(2),body:not(.motion-off) #app.crm-page-enter .box:nth-child(2){animation-delay:45ms!important}
+body:not(.motion-off) #app.crm-page-enter .premium-kpi:nth-child(3),body:not(.motion-off) #app.crm-page-enter .box:nth-child(3){animation-delay:80ms!important}
+body:not(.motion-off) #app.crm-page-enter .premium-kpi:nth-child(4),body:not(.motion-off) #app.crm-page-enter .box:nth-child(4){animation-delay:115ms!important}
+body:not(.motion-off) .premium-kpi,body:not(.motion-off) .dash-task,body:not(.motion-off) .theme-tile{transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-color .24s ease}
+body:not(.motion-off) .premium-kpi:hover{transform:translateY(-5px) scale(1.012)}
+body:not(.motion-off) .nav.sel{animation:crmNavSelect .25s ease both}
+body:not(.motion-off) dialog[open]{animation:crmDialogArrival .27s cubic-bezier(.22,1,.36,1) both}
+@keyframes crmPageArrival{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes crmCardArrival{from{opacity:.25;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes crmNavSelect{from{filter:brightness(1.2)}to{filter:brightness(1)}}
+@keyframes crmDialogArrival{from{opacity:.5;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:850px){body:not(.motion-off) #app.crm-page-enter .premium-kpi,body:not(.motion-off) #app.crm-page-enter .box{animation-duration:.29s!important}}
+@media(prefers-reduced-motion:reduce){#app.crm-page-enter,#app.crm-page-enter *,dialog[open]{animation:none!important;transition:none!important}}
+</style><script id="crm-motion-driver-20261204">
+(function(){
+ 'use strict';
+ const app=document.getElementById('app');
+ if(!app)return;
+ let lastPage='',lastMarkup='',scheduled=false;
+ function animate(){
+   scheduled=false;
+   if(document.body.classList.contains('locked')||document.body.classList.contains('motion-off'))return;
+   // Skip background status updates and animate only when page contents actually change.
+   const pageHeading=app.querySelector('h1')?.textContent||'';
+   const content=app.innerHTML;
+   if(content===lastMarkup)return;
+   lastMarkup=content;
+   lastPage=pageHeading;
+   app.classList.remove('crm-page-enter');
+   void app.offsetWidth;
+   app.classList.add('crm-page-enter');
+ }
+ const observer=new MutationObserver(()=>{
+   if(scheduled)return;
+   scheduled=true;
+   requestAnimationFrame(animate);
+ });
+ observer.observe(app,{childList:true,subtree:false});
+})();
+</script></html>
