@@ -155,14 +155,111 @@ body.motion-off #app.app-enter,body.motion-off #app.app-enter *,body.motion-off 
 .crm-retry-actions{text-align:center;display:grid;justify-items:center;gap:8px;margin-top:-8px}.crm-retry-actions p{font-size:12px}
 @keyframes crmSpin{to{transform:rotate(360deg)}}@keyframes crmFadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.crm-connect-ring{animation-duration:2s}.crm-connect-card{animation:none}}
-</style><div id="launchSplash" aria-hidden="true"><div class="launch-inner"><div class="launch-symbol" id="launchSymbol">⌂</div><div class="launch-name" id="launchName">Real Estate CRM</div><div class="launch-sub">Your real estate workspace</div><div class="launch-line"></div></div></div><aside class="side" id="side"></aside><main><header><button class="mobile" id="menu" aria-label="Menu">☰</button><input id="global" aria-label="Search leads" placeholder="⌕  Search name, phone or email"><span class="spacer"></span><small id="cloudStatus" aria-live="polite">Signed out</small><button class="primary" data-a="addLead">＋ Add lead</button><button data-a="refreshCloud">Refresh</button><button data-a="alerts" aria-label="Alerts">Alerts</button><button class="avatar" id="av" data-a="signout" title="Sign out">N</button></header><article id="app"></article></main><dialog id="dlg"></dialog><div id="toast" role="status" class="toast hide"></div><script>
+</style>
+<style id="crm-sidebar-premium-v2">
+/* Side menu upgrades: uses existing Design Studio sidebar selector */
+.side{--nav-radius:12px;--nav-pad:11px 13px;--nav-gap:4px;--nav-glow:transparent;--nav-text:#eaf4ff;--nav-muted:#b8c8db;scrollbar-width:thin;scrollbar-color:#ffffff35 transparent;transition:background .28s,box-shadow .28s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.side .brand{border-radius:15px;padding:12px 10px 19px;line-height:1.25;overflow-wrap:anywhere}
+.side .brand img,.side .mark{width:43px;height:43px;flex-shrink:0;border-radius:13px}
+.side .sect{margin:20px 11px 8px;letter-spacing:.16em;font-size:10px;opacity:.8}
+.side .nav{border-radius:var(--nav-radius);padding:var(--nav-pad);margin:var(--nav-gap) 0;min-height:41px;font-weight:600;font-size:12.5px;letter-spacing:.01em;gap:11px;position:relative;isolation:isolate;transition:transform .22s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .2s,color .2s}
+.side .nav .ico{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:8px;background:#ffffff10;transition:transform .22s,background .22s}
+.side .nav:hover .ico{transform:scale(1.12);background:#ffffff28}
+.side .nav.sel{font-weight:750;box-shadow:0 8px 23px var(--nav-glow),inset 3px 0 #ffffffc4}
+.side .nav:hover{transform:translateX(5px)}
+body[data-sidebar="Floating Glass"]{--side:#102a43}
+body[data-sidebar="Floating Glass"] .side{background:linear-gradient(155deg,var(--side),color-mix(in srgb,var(--side),var(--accent) 22%));backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);border:1px solid #ffffff3d;border-radius:23px;margin:12px 0 12px 12px;height:calc(100dvh - 24px);width:204px;box-shadow:0 17px 45px #0b1b3542;--nav-glow:#625af555}
+body[data-sidebar="Floating Glass"] .side .brand{background:#ffffff0b;border:1px solid #ffffff18}
+body[data-sidebar="Floating Glass"] .side .nav.sel{background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent),white 20%))}
+body[data-sidebar="Floating Glass"] .side .nav:hover:not(.sel){background:#ffffff1d}
+body[data-sidebar="Luxury Gold"] .side{background:linear-gradient(160deg,var(--side),color-mix(in srgb,var(--side),black 16%));border-right:1px solid #d7aa5d66;box-shadow:7px 0 34px #08080d3b;--nav-glow:#cfa65a40}
+body[data-sidebar="Luxury Gold"] .side .brand{color:#f5d9a1;border-bottom:1px solid #cda45a40}
+body[data-sidebar="Luxury Gold"] .side .sect{color:#bda87d}
+body[data-sidebar="Luxury Gold"] .side .nav{color:#e9dfcd}
+body[data-sidebar="Luxury Gold"] .side .nav.sel{background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent),white 18%));color:#18140e}
+body[data-sidebar="Luxury Gold"] .side .nav:hover:not(.sel){background:#c9a45b22}
+body[data-sidebar="Aurora 3D"] .side{background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--accent),transparent 35%),transparent 48%),linear-gradient(165deg,var(--side),color-mix(in srgb,var(--side),var(--accent) 20%));box-shadow:7px 0 35px #3d2e7947;--nav-glow:#8c68f565}
+body[data-sidebar="Aurora 3D"] .side .nav{border:1px solid #ffffff13}
+body[data-sidebar="Aurora 3D"] .side .nav.sel{background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent),white 23%));box-shadow:0 9px 23px #3c2d8e65}
+body[data-sidebar="Aurora 3D"] .side .nav:hover{transform:translateX(5px) perspective(500px) rotateY(-5deg);box-shadow:0 9px 18px #0002}
+body[data-sidebar="Compact Pro"] .side{width:192px;background:linear-gradient(180deg,var(--side),color-mix(in srgb,var(--side),black 20%));box-shadow:4px 0 22px #091c3030}
+body[data-sidebar="Compact Pro"] main{margin-left:192px}
+body[data-sidebar="Compact Pro"] .side .brand{padding:8px 6px 15px;font-size:15px}
+body[data-sidebar="Compact Pro"] .side .sect{margin:12px 8px 5px}
+body[data-sidebar="Compact Pro"] .side .nav{min-height:34px;padding:7px 10px;margin:1px 0;font-size:12px;--nav-radius:8px}
+body[data-sidebar="Compact Pro"] .side .nav .ico{height:22px;width:22px}
+body[data-sidebar="Compact Pro"] .side .nav.sel{background:var(--accent)}
+body[data-sidebar="Compact Pro"] .side .nav:hover{transform:translateX(3px)}
+body[data-sidebar="Minimal"] .side .nav .ico,body[data-sidebar-color="White"] .side .nav .ico,body[data-sidebar-color="Pearl"] .side .nav .ico,body[data-sidebar-color="Soft White"] .side .nav .ico,body[data-sidebar-color="Ivory"] .side .nav .ico,body[data-sidebar-color="Mist Grey"] .side .nav .ico{background:#64748b12}
+body[data-sidebar-color="White"] .side .nav.sel .ico,body[data-sidebar-color="Pearl"] .side .nav.sel .ico,body[data-sidebar-color="Soft White"] .side .nav.sel .ico,body[data-sidebar-color="Ivory"] .side .nav.sel .ico,body[data-sidebar-color="Mist Grey"] .side .nav.sel .ico{background:#ffffff30}
+@media(max-width:850px){
+ body[data-sidebar="Floating Glass"] .side,body[data-sidebar="Luxury Gold"] .side,body[data-sidebar="Aurora 3D"] .side,body[data-sidebar="Compact Pro"] .side{width:min(270px,85vw);margin:0;height:100dvh;border-radius:0;max-width:85vw;transform:translateX(-105%);z-index:10}
+ body[data-sidebar="Floating Glass"] .side.open,body[data-sidebar="Luxury Gold"] .side.open,body[data-sidebar="Aurora 3D"] .side.open,body[data-sidebar="Compact Pro"] .side.open{transform:translateX(0)}
+ body[data-sidebar="Compact Pro"] main{margin:0}
+ .side .nav{min-height:43px}
+}
+@media(prefers-reduced-motion:reduce){.side,.side .nav,.side .nav .ico{transition:none!important}}
+</style>
+
+<style id="crm-reference-sidebars">
+/* Three reference-inspired sidebar layouts; all accents follow selected theme */
+body{--rail-width:68px;--sidebar-ink-on-dark:#f4f8ff}
+body[data-sidebar="Icon Rail"] .side{width:var(--rail-width);padding:18px 8px;overflow-x:hidden;background:linear-gradient(170deg,var(--side),color-mix(in srgb,var(--side),black 18%));border-right:1px solid color-mix(in srgb,var(--accent),transparent 65%);box-shadow:6px 0 28px #0a19352a;transition:width .3s cubic-bezier(.22,1,.36,1),transform .3s}
+body[data-sidebar="Icon Rail"] main{margin-left:var(--rail-width);transition:margin-left .3s}
+body[data-sidebar="Icon Rail"] .side .brand{justify-content:center;padding:4px 0 20px;gap:0;font-size:0;white-space:nowrap}
+body[data-sidebar="Icon Rail"] .side .brand small{display:none}
+body[data-sidebar="Icon Rail"] .side .brand img,body[data-sidebar="Icon Rail"] .side .mark{width:42px;height:42px;flex-shrink:0}
+body[data-sidebar="Icon Rail"] .side .sect{height:1px;overflow:hidden;font-size:0;background:#ffffff27;margin:11px 5px}
+body[data-sidebar="Icon Rail"] .side .nav{font-size:0;justify-content:center;padding:10px 0;min-height:44px;border-radius:12px;gap:0;white-space:nowrap;overflow:hidden}
+body[data-sidebar="Icon Rail"] .side .nav .ico{font-size:19px;width:35px;height:32px;flex:none}
+body[data-sidebar="Icon Rail"] .side .nav.sel{background:var(--accent);box-shadow:0 7px 19px color-mix(in srgb,var(--accent),transparent 63%)}
+body[data-sidebar="Icon Rail"] .side .nav:hover{transform:translateY(-2px)}
+body[data-sidebar="Icon Rail"] .side .nav::after{content:attr(title);position:fixed;left:77px;max-width:200px;white-space:nowrap;background:var(--studio-surface);color:var(--studio-text);border:1px solid var(--studio-border);box-shadow:0 12px 25px #07152924;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .15s,transform .15s;z-index:40}
+body[data-sidebar="Icon Rail"] .side .nav:hover::after{opacity:1;transform:none}
+body[data-sidebar="Split Dock"] .side{width:242px;padding:16px 11px 16px 72px;background:linear-gradient(90deg,color-mix(in srgb,var(--side),black 18%) 0 60px,var(--side) 60px 100%);border-right:1px solid color-mix(in srgb,var(--accent),transparent 72%);box-shadow:6px 0 25px #081b3020}
+body[data-sidebar="Split Dock"] main{margin-left:242px}
+body[data-sidebar="Split Dock"] .side .brand{margin-left:-62px;justify-content:flex-start;gap:13px;white-space:normal}
+body[data-sidebar="Split Dock"] .side .brand img,body[data-sidebar="Split Dock"] .side .mark{width:40px;height:40px}
+body[data-sidebar="Split Dock"] .side .sect{margin-left:0}
+body[data-sidebar="Split Dock"] .side .nav{font-size:12px;min-height:45px;padding:10px 8px 10px 15px;border-radius:12px}
+body[data-sidebar="Split Dock"] .side .nav .ico{position:absolute;left:-55px;top:50%;transform:translateY(-50%);font-size:17px;width:39px;height:39px;background:transparent}
+body[data-sidebar="Split Dock"] .side .nav.sel{background:color-mix(in srgb,var(--accent),transparent 70%);box-shadow:inset 3px 0 var(--accent);color:#fff}
+body[data-sidebar="Split Dock"] .side .nav.sel .ico{background:var(--accent);border-radius:12px;box-shadow:0 6px 17px color-mix(in srgb,var(--accent),transparent 58%)}
+body[data-sidebar="Split Dock"] .side .nav:hover{transform:translateX(3px)}
+body[data-sidebar="Pill Navigation"] .side{width:232px;background:linear-gradient(155deg,var(--side),color-mix(in srgb,var(--side),var(--accent) 18%));border-right:1px solid color-mix(in srgb,var(--accent),transparent 70%);box-shadow:5px 0 28px #0b193122}
+body[data-sidebar="Pill Navigation"] main{margin-left:232px}
+body[data-sidebar="Pill Navigation"] .side .nav{border-radius:100px;min-height:43px;padding:9px 14px;margin:5px 0}
+body[data-sidebar="Pill Navigation"] .side .nav.sel{background:var(--accent);box-shadow:0 8px 20px color-mix(in srgb,var(--accent),transparent 63%);color:white}
+body[data-sidebar="Pill Navigation"] .side .nav:hover{transform:translateX(4px) scale(1.015)}
+body[data-sidebar="Pill Navigation"] .side .brand{background:color-mix(in srgb,var(--accent),transparent 87%);border-radius:16px;padding:11px 8px 15px}
+body[data-sidebar="Pill Navigation"] .side .sect{margin-top:17px}
+body[data-sidebar="Pill Navigation"] .side .nav .ico{background:color-mix(in srgb,var(--accent),transparent 76%);border-radius:50%}
+body[data-sidebar="Icon Rail"] .side .nav.sel,body[data-sidebar="Split Dock"] .side .nav.sel,body[data-sidebar="Pill Navigation"] .side .nav.sel{border-color:var(--accent)}
+/* Theme color has priority for these layouts. A user-selected light sidebar still remains available for other styles. */
+body[data-sidebar="Icon Rail"][data-sidebar-color]:not([data-sidebar-color="Theme"]) .side,
+body[data-sidebar="Split Dock"][data-sidebar-color]:not([data-sidebar-color="Theme"]) .side,
+body[data-sidebar="Pill Navigation"][data-sidebar-color]:not([data-sidebar-color="Theme"]) .side{color:var(--sidebar-ink-on-dark)}
+@media(max-width:850px){
+ body[data-sidebar="Icon Rail"] main,body[data-sidebar="Split Dock"] main,body[data-sidebar="Pill Navigation"] main{margin:0!important}
+ body[data-sidebar="Icon Rail"] .side,body[data-sidebar="Split Dock"] .side,body[data-sidebar="Pill Navigation"] .side{width:min(280px,85vw);padding:17px 12px;margin:0;height:100dvh;border-radius:0;transform:translateX(-105%);visibility:hidden;z-index:10}
+ body[data-sidebar="Icon Rail"] .side.open,body[data-sidebar="Split Dock"] .side.open,body[data-sidebar="Pill Navigation"] .side.open{transform:translateX(0);visibility:visible}
+ body[data-sidebar="Icon Rail"] .side .brand,body[data-sidebar="Split Dock"] .side .brand{font-size:17px;justify-content:flex-start;gap:10px;margin:0;padding:8px}
+ body[data-sidebar="Icon Rail"] .side .brand small{display:block}
+ body[data-sidebar="Icon Rail"] .side .sect{height:auto;font-size:10px;background:none;margin:15px 9px 5px}
+ body[data-sidebar="Icon Rail"] .side .nav,body[data-sidebar="Split Dock"] .side .nav{font-size:13px;justify-content:flex-start;padding:10px 12px;gap:12px;min-height:44px}
+ body[data-sidebar="Split Dock"] .side .nav .ico{position:static;transform:none;width:30px;height:30px}
+ body[data-sidebar="Icon Rail"] .side .nav::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){body[data-sidebar="Icon Rail"] .side,body[data-sidebar="Icon Rail"] main{transition:none!important}}
+</style>
+<div id="launchSplash" aria-hidden="true"><div class="launch-inner"><div class="launch-symbol" id="launchSymbol">⌂</div><div class="launch-name" id="launchName">Real Estate CRM</div><div class="launch-sub">Your real estate workspace</div><div class="launch-line"></div></div></div><aside class="side" id="side"></aside><main><header><button class="mobile" id="menu" aria-label="Menu">☰</button><input id="global" aria-label="Search leads" placeholder="⌕  Search name, phone or email"><span class="spacer"></span><small id="cloudStatus" aria-live="polite">Signed out</small><button class="primary" data-a="addLead">＋ Add lead</button><button data-a="refreshCloud">Refresh</button><button data-a="alerts" aria-label="Alerts">Alerts</button><button class="avatar" id="av" data-a="signout" title="Sign out">N</button></header><article id="app"></article></main><dialog id="dlg"></dialog><div id="toast" role="status" class="toast hide"></div><script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID(),now=()=>new Date().toISOString(),day=(v=new Date())=>new Date(v.getTime()-v.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>day(),dateOf=s=>Number.isFinite(Date.parse(s))?day(new Date(s)):'',money=v=>'PKR '+Number(v||0).toLocaleString('en-PK'),sum=(a,f)=>a.reduce((n,r)=>n+Number(f(r)||0),0),unique=a=>[...new Set(a.filter(Boolean))],key='property_pipeline_workspace_v1';
 const stages=['New','Contacted','Viewing Scheduled','Qualified','Property Matched','Viewing Completed','Negotiation','Offer','Closed Won','Closed Lost'],sources=['Facebook','WhatsApp','Google','Instagram','Website','Walk-in','Referral','Phone','Other'],outcomes=['Connected','No answer','Busy','Switched off / unreachable','Call back later','Not interested','Wrong number'];
 function initial(demo=true){const s={company:'Numan Real Estate',owner:'Numan',target:75,logo:'',showLogo:true,agents:['Numan'],pipelines:[{name:'Sales Pipeline',stages:[...stages],projects:[],agents:[]}],leads:[],tasks:[],calls:[],activity:[],finance:[],attendance:[],messages:[],projects:[],properties:[],demo};if(demo){s.projects=['Central Park','Bahria Town','DHA Lahore'].map(name=>({id:uid(),name,location:'Lahore'}));['Adeel Malik','Maryam Ali','Hamza Khan','Sana Mir','Ali Raza','Zara Ahmed','Hassan Shah','Iqra Noor'].forEach((name,i)=>{let t=new Date();t.setDate(t.getDate()-i%6);let l={id:uid(),name,phone:'',wa:'',email:'',city:'Lahore',type:'Buy',property:i%2?'House':'Plot',location:s.projects[i%3].name,project:s.projects[i%3].name,budget:(i+2)*1000000,source:sources[i%7],pipeline:'Sales Pipeline',stage:stages[[0,2,3,1,8,6,0,4][i]],agent:s.owner,temp:['Hot','Warm','Cold'][i%3],created:t.toISOString(),notes:[],size:5,unit:'Marla'};s.leads.push(l);if(i<3)s.tasks.push({id:uid(),lead:l.id,title:['Confirm site visit','Share payment plan','Call after lunch'][i],due:today()+'T'+['11:00','14:30','16:00'][i],done:false});});}return s}
 let s;try{s=JSON.parse(localStorage.getItem(key))||initial()}catch{s=initial()}
 // Normalize older/incomplete browser data before the UI reads it.
-function normalizeWorkspace(x){const d=initial(false);if(!x||typeof x!=='object'||Array.isArray(x))return d;for(const k of Object.keys(d)){if(Array.isArray(d[k]))x[k]=Array.isArray(x[k])?x[k]:[];else if(typeof d[k]==='number')x[k]=Number.isFinite(Number(x[k]))?Number(x[k]):d[k];else if(typeof d[k]==='boolean')x[k]=typeof x[k]==='boolean'?x[k]:d[k];else if(typeof d[k]==='string')x[k]=typeof x[k]==='string'?x[k]:d[k]}if(!x.pipelines.length)x.pipelines=d.pipelines;x.agents=[x.owner||'Owner'];x.leads=x.leads.filter(l=>l&&typeof l==='object').map(l=>({...l,agent:l.agent||x.owner||'Owner'}));x.calls=x.calls.filter(c=>c&&typeof c==='object').map(c=>({...c,agent:c.agent||x.owner||'Owner'}));x.queue=Array.isArray(x.queue)?x.queue:[];x.queue=x.queue.map(l=>({...l,agent:x.owner||'Owner'}));x.pipelines=x.pipelines.map(p=>({...p,agents:[]}));delete x.localAuth;x.target=Math.max(1,Number(x.target)||75);x.leads=x.leads.filter(l=>l&&typeof l==='object'&&l.id&&l.name).map(l=>({...l,notes:Array.isArray(l.notes)?l.notes:[],created:l.created||now()}));x.tasks=x.tasks.filter(t=>t&&typeof t==='object'&&t.id&&t.title&&t.due).map(t=>({...t,done:!!t.done}));x.finance=x.finance.filter(f=>f&&typeof f==='object'&&f.id&&f.date).map(f=>({...f,amount:Math.max(0,Number(f.amount)||0)}));x.queue=Array.isArray(x.queue)?x.queue:[];x.theme=typeof x.theme==='string'?x.theme:'Emerald';x.sidebarStyle=['Neumorphic','Solid','Glass','Minimal'].includes(x.sidebarStyle)?x.sidebarStyle:'Neumorphic';x.sidebarColor=['Theme','White','Soft White','Pearl','Ivory','Mist Grey'].includes(x.sidebarColor)?x.sidebarColor:'Theme';x.sidebarPosition=['Fixed left','Floating left'].includes(x.sidebarPosition)?x.sidebarPosition:'Floating left';x.uiShade=Math.max(0,Math.min(100,Number.isFinite(Number(x.uiShade))?Number(x.uiShade):55));x.animations=typeof x.animations==='boolean'?x.animations:true;x.cursor3d=typeof x.cursor3d==='boolean'?x.cursor3d:false;return x}
+function normalizeWorkspace(x){const d=initial(false);if(!x||typeof x!=='object'||Array.isArray(x))return d;for(const k of Object.keys(d)){if(Array.isArray(d[k]))x[k]=Array.isArray(x[k])?x[k]:[];else if(typeof d[k]==='number')x[k]=Number.isFinite(Number(x[k]))?Number(x[k]):d[k];else if(typeof d[k]==='boolean')x[k]=typeof x[k]==='boolean'?x[k]:d[k];else if(typeof d[k]==='string')x[k]=typeof x[k]==='string'?x[k]:d[k]}if(!x.pipelines.length)x.pipelines=d.pipelines;x.agents=[x.owner||'Owner'];x.leads=x.leads.filter(l=>l&&typeof l==='object').map(l=>({...l,agent:l.agent||x.owner||'Owner'}));x.calls=x.calls.filter(c=>c&&typeof c==='object').map(c=>({...c,agent:c.agent||x.owner||'Owner'}));x.queue=Array.isArray(x.queue)?x.queue:[];x.queue=x.queue.map(l=>({...l,agent:x.owner||'Owner'}));x.pipelines=x.pipelines.map(p=>({...p,agents:[]}));delete x.localAuth;x.target=Math.max(1,Number(x.target)||75);x.leads=x.leads.filter(l=>l&&typeof l==='object'&&l.id&&l.name).map(l=>({...l,notes:Array.isArray(l.notes)?l.notes:[],created:l.created||now()}));x.tasks=x.tasks.filter(t=>t&&typeof t==='object'&&t.id&&t.title&&t.due).map(t=>({...t,done:!!t.done}));x.finance=x.finance.filter(f=>f&&typeof f==='object'&&f.id&&f.date).map(f=>({...f,amount:Math.max(0,Number(f.amount)||0)}));x.queue=Array.isArray(x.queue)?x.queue:[];x.theme=typeof x.theme==='string'?x.theme:'Emerald';x.sidebarStyle=['Neumorphic','Solid','Glass','Minimal','Floating Glass','Luxury Gold','Aurora 3D','Compact Pro','Icon Rail','Split Dock','Pill Navigation'].includes(x.sidebarStyle)?x.sidebarStyle:'Neumorphic';x.sidebarColor=['Theme','White','Soft White','Pearl','Ivory','Mist Grey'].includes(x.sidebarColor)?x.sidebarColor:'Theme';x.sidebarPosition=['Fixed left','Floating left'].includes(x.sidebarPosition)?x.sidebarPosition:'Floating left';x.uiShade=Math.max(0,Math.min(100,Number.isFinite(Number(x.uiShade))?Number(x.uiShade):55));x.animations=typeof x.animations==='boolean'?x.animations:true;x.cursor3d=typeof x.cursor3d==='boolean'?x.cursor3d:false;return x}
 s=normalizeWorkspace(s);let page='Dashboard',lid='',filters={},search='',mode='Compact',selected=new Set(),month=today().slice(0,7),pipe='',toastTimer;
 let pendingSnapshot=null, saving=false, conflictBlocked=false;
 function persist(){
@@ -264,7 +361,7 @@ function designStudio(){
  return head('Design Studio','Personalize the CRM appearance, sidebar and motion effects',btn('Reset design','resetDesign','','link'))+
  box('Reference UI presets','<div class="theme-grid">'+cards+'</div>')+
  '<div class="twocol design-controls">'+
- box('UI style','<label class="studio-field">Sidebar style<select id="sidebarStyle">'+options(['Neumorphic','Solid','Glass','Minimal'],s.sidebarStyle||'Neumorphic')+'</select></label><label class="studio-field">Sidebar colour<select id="sidebarColor">'+options(['Theme','White','Soft White','Pearl','Ivory','Mist Grey'],s.sidebarColor||'Theme')+'</select></label><label class="studio-field">Sidebar position<select id="sidebarPosition">'+options(['Floating left','Fixed left'],s.sidebarPosition||'Floating left')+'</select></label><p class="studio-hint">Choose a sidebar finish and a dark or light colour. Light colours automatically switch the text and icons to dark for readability.</p>')+
+ box('UI style','<label class="studio-field">Sidebar style<select id="sidebarStyle">'+options(['Neumorphic','Solid','Glass','Minimal','Floating Glass','Luxury Gold','Aurora 3D','Compact Pro','Icon Rail','Split Dock','Pill Navigation'],s.sidebarStyle||'Neumorphic')+'</select></label><label class="studio-field">Sidebar colour<select id="sidebarColor">'+options(['Theme','White','Soft White','Pearl','Ivory','Mist Grey'],s.sidebarColor||'Theme')+'</select></label><label class="studio-field">Sidebar position<select id="sidebarPosition">'+options(['Floating left','Fixed left'],s.sidebarPosition||'Floating left')+'</select></label><p class="studio-hint">Choose a sidebar finish and a dark or light colour. Light colours automatically switch the text and icons to dark for readability.</p>')+
  box('UI shade','<div class="shade-head"><b>Cards, panels and shadows</b><output id="shadeValue">'+Number(s.uiShade??55)+'%</output></div><input id="uiShade" type="range" min="0" max="100" step="5" value="'+Number(s.uiShade??55)+'"><div class="range-labels"><span>Soft</span><span>Deep</span></div><p class="studio-hint">Adjust the depth of the interface surfaces.</p>')+
  '</div>'+
  box('Animations','<label class="studio-check"><input id="animations" type="checkbox" '+(s.animations!==false?'checked':'')+'> <span><b>Animate menus and tab changes</b><small>Fade and slide page content and navigation interactions.</small></span></label><label class="studio-check"><input id="cursor3d" type="checkbox" '+(s.cursor3d?'checked':'')+'> <span><b>3D cursor effect</b><small>Cards respond gently to pointer movement. Respects reduced-motion preferences.</small></span></label>')+
